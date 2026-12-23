@@ -35,19 +35,19 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Erna Berbić" }],
   creator: "Erna Berbić",
-  metadataBase: new URL("https://ernaberbic.com"),
+  metadataBase: new URL("https://erna-berbic.vercel.app"),
   openGraph: {
-    title: "Erna Berbić | Frontend Developer",
+    title: "Erna Berbić | Software Engineer",
     description:
-      "Frontend developer focused on interactive interfaces, React, and modern web experiences.",
-    url: "https://ernaberbic.com",
+      "Software engineer and full-stack developer building scalable applications and meaningful digital experiences.",
+    url: "https://erna-berbic.vercel.app",
     siteName: "Erna Berbić Portfolio",
     images: [
       {
-        url: "/og.png",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Erna Berbić – Frontend Developer",
+        alt: "Erna Berbić – Software Engineer and Full-Stack Developer",
       },
     ],
     locale: "en_US",
@@ -55,10 +55,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Erna Berbić | Frontend Developer",
+    title: "Erna Berbić | Software Engineer",
     description:
-      "Frontend developer building modern, interactive web applications with React and TypeScript.",
-    images: ["/og.png"],
+      "Software engineer and full-stack developer building scalable applications and meaningful digital experiences.",
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
