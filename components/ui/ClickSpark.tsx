@@ -10,7 +10,7 @@ type Spark = {
 };
 
 type ClickSparkProps = {
-  children: ReactNode;
+  children?: ReactNode;
   sparkColor?: string;
   sparkCount?: number;
 };
@@ -44,19 +44,6 @@ export default function ClickSpark({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      const now = performance.now();
-      for (let i = 0; i < sparkCount; i++) {
-        sparks.push({
-          x: event.clientX,
-          y: event.clientY,
-          angle: (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.25,
-          start: now,
-        });
-      }
-    };
-
     const draw = (now: number) => {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (let i = sparks.length - 1; i >= 0; i--) {
@@ -82,13 +69,30 @@ export default function ClickSpark({
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(draw);
+      if (sparks.length > 0) {
+        raf = requestAnimationFrame(draw);
+      } else {
+        raf = 0;
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const now = performance.now();
+      for (let i = 0; i < sparkCount; i++) {
+        sparks.push({
+          x: event.clientX,
+          y: event.clientY,
+          angle: (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.25,
+          start: now,
+        });
+      }
+      if (!raf) raf = requestAnimationFrame(draw);
     };
 
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", onPointerDown);
-    raf = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(raf);

@@ -81,7 +81,8 @@ const Prism: React.FC<PrismProps> = ({
     const HOVSTR = Math.max(0, hoverStrength || 1);
     const INERT = Math.max(0, Math.min(1, inertia || 0.12));
 
-    const dpr = Math.min(1.25, window.devicePixelRatio || 1);
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const dpr = Math.min(coarse ? 1 : 1.25, window.devicePixelRatio || 1);
     let renderer;
     try {
       renderer = new Renderer({
@@ -377,7 +378,21 @@ const Prism: React.FC<PrismProps> = ({
       program.uniforms.uUseBaseWobble.value = 1;
     }
 
+    const minFrameMs = coarse ? 1000 / 30 : 1000 / 45;
+    let lastFrame = 0;
+
     const render = (t: number) => {
+      if (document.hidden) {
+        raf = 0;
+        return;
+      }
+
+      if (t - lastFrame < minFrameMs) {
+        raf = requestAnimationFrame(render);
+        return;
+      }
+      lastFrame = t;
+
       const time = (t - t0) * 0.001;
       program.uniforms.iTime.value = time;
 
@@ -434,10 +449,16 @@ const Prism: React.FC<PrismProps> = ({
       __prismIO?: IntersectionObserver;
     }
 
+    const onVisibility = () => {
+      if (document.hidden) stopRAF();
+      else startRAF();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     if (suspendWhenOffscreen) {
       const io = new IntersectionObserver(entries => {
         const vis = entries.some(e => e.isIntersecting);
-        if (vis) startRAF();
+        if (vis && !document.hidden) startRAF();
         else stopRAF();
       });
       io.observe(container);
@@ -450,6 +471,7 @@ const Prism: React.FC<PrismProps> = ({
     return () => {
       stopRAF();
       ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       if (animationType === 'hover') {
         if (onPointerMove) window.removeEventListener('pointermove', onPointerMove as EventListener);
         window.removeEventListener('mouseleave', onLeave);

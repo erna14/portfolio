@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
-import { Header, Footer } from "@/components/layout";
-import { ClickSpark, CustomCursor, PageIntro } from "@/components/ui";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import ClientEffects from "@/components/ui/ClientEffects";
+import PageIntro from "@/components/ui/PageIntro";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const display = Instrument_Serif({
   variable: "--font-display",
   subsets: ["latin"],
   weight: "400",
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -80,12 +85,10 @@ export default function RootLayout({
           Skip to content
         </a>
         <PageIntro />
-        <CustomCursor />
-        <ClickSpark sparkCount={6}>
-          <Header />
-          {children}
-          <Footer />
-        </ClickSpark>
+        <ClientEffects />
+        <Header />
+        {children}
+        <Footer />
       </body>
     </html>
   );

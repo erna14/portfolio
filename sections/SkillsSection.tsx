@@ -79,7 +79,7 @@ export default function SkillsSection() {
                     onFocus={() => setActive(skill)}
                     onClick={() => setActive(skill)}
                   >
-                    <Icon className="h-5 w-5" style={{ color: skill.color }} />
+                    <Icon className="h-5 w-5" style={{ color: skill.color }} aria-hidden />
                     <span className="text-sm text-[var(--fg)]">{skill.name}</span>
                   </button>
                 </motion.li>

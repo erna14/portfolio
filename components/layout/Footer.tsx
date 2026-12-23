@@ -61,7 +61,7 @@ export default function Footer() {
                 className="text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
                 data-cursor="active"
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4" aria-hidden />
               </a>
             ))}
           </div>

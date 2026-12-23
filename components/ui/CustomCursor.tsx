@@ -25,6 +25,23 @@ export default function CustomCursor() {
     const ringPos = { x: pointer.x, y: pointer.y };
     let raf = 0;
 
+    const render = () => {
+      ringPos.x += (pointer.x - ringPos.x) * 0.18;
+      ringPos.y += (pointer.y - ringPos.y) * 0.18;
+      dot.style.transform = `translate3d(${pointer.x - 3}px, ${pointer.y - 3}px, 0)`;
+      ring.style.transform = `translate3d(${ringPos.x - ring.offsetWidth / 2}px, ${
+        ringPos.y - ring.offsetHeight / 2
+      }px, 0)`;
+
+      const settled =
+        Math.abs(pointer.x - ringPos.x) < 0.1 && Math.abs(pointer.y - ringPos.y) < 0.1;
+      if (settled) {
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(render);
+    };
+
     const onMove = (event: PointerEvent) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
@@ -33,20 +50,10 @@ export default function CustomCursor() {
         target?.closest("a, button, [data-cursor='active'], input, textarea, label")
       );
       ring.classList.toggle("is-active", active);
-    };
-
-    const render = () => {
-      ringPos.x += (pointer.x - ringPos.x) * 0.18;
-      ringPos.y += (pointer.y - ringPos.y) * 0.18;
-      dot.style.transform = `translate3d(${pointer.x - 3}px, ${pointer.y - 3}px, 0)`;
-      ring.style.transform = `translate3d(${ringPos.x - ring.offsetWidth / 2}px, ${
-        ringPos.y - ring.offsetHeight / 2
-      }px, 0)`;
-      raf = requestAnimationFrame(render);
+      if (!raf) raf = requestAnimationFrame(render);
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(raf);

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 type LogoLoopItem = {
   node: ReactNode;
@@ -13,8 +13,23 @@ type LogoLoopProps = {
 };
 
 export default function LogoLoop({ items, speed = 36 }: LogoLoopProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        node.dataset.paused = entry?.isIntersecting ? "false" : "true";
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="logo-loop" aria-label="Technology stack">
+    <div ref={ref} className="logo-loop" aria-label="Technology stack">
       <div
         className="logo-loop-track"
         style={{ animationDuration: `${speed}s` }}

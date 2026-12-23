@@ -117,6 +117,53 @@ html.intro-skip .page-intro {
   }
 }
 
+.site-header {
+  animation: header-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.mobile-nav {
+  animation: mobile-nav-in 0.22s ease both;
+}
+
+@keyframes header-in {
+  from {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes mobile-nav-in {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.hero-enter {
+  animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-late {
+  animation-delay: 0.12s;
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 .page-grain {
   pointer-events: none;
   position: absolute;
@@ -303,7 +350,8 @@ html.intro-skip .page-intro {
   animation: logo-loop linear infinite;
 }
 
-.logo-loop:hover .logo-loop-track {
+.logo-loop:hover .logo-loop-track,
+.logo-loop[data-paused="true"] .logo-loop-track {
   animation-play-state: paused;
 }
 
@@ -444,7 +492,10 @@ html.intro-skip .page-intro {
   .accordion-panel,
   .page-intro,
   .page-intro p,
-  .page-intro-line {
+  .page-intro-line,
+  .hero-enter,
+  .site-header,
+  .mobile-nav {
     animation: none;
     transition: none;
   }

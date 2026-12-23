@@ -39,11 +39,11 @@ export default function SplitText({
           key={`${unit}-${index}`}
           aria-hidden
           className="inline-block will-change-transform"
-          initial={{ y: "0.7em", opacity: 0, filter: "blur(8px)" }}
+          initial={{ y: "0.7em", opacity: 0 }}
           animate={
             inView
-              ? { y: 0, opacity: 1, filter: "blur(0px)" }
-              : { y: "0.7em", opacity: 0, filter: "blur(8px)" }
+              ? { y: 0, opacity: 1 }
+              : { y: "0.7em", opacity: 0 }
           }
           transition={{
             duration: 0.7,

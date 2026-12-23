@@ -8,7 +8,7 @@ export default function TechMarqueeSection() {
     const Icon = skill.icon;
     return {
       title: skill.name,
-      node: <Icon className="h-4 w-4" style={{ color: skill.color }} />,
+      node: <Icon className="h-4 w-4" style={{ color: skill.color }} aria-hidden />,
     };
   });
 

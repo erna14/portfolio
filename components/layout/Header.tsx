@@ -2,11 +2,9 @@
 
 import { navLinks } from "@/data/constants";
 import { scrollToHash } from "@/lib/scroll";
-import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export default function Header() {
   const pathname = usePathname();
@@ -14,7 +12,6 @@ export default function Header() {
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const reduced = useReducedMotion();
 
   useEffect(() => {
     const ids = navLinks
@@ -36,11 +33,17 @@ export default function Header() {
       if (el) observer.observe(el);
     });
 
+    let ticking = false;
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? window.scrollY / max : 0);
-      setScrolled(window.scrollY > 24);
-      if (window.scrollY < window.innerHeight * 0.45) setActive("");
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setProgress(max > 0 ? window.scrollY / max : 0);
+        setScrolled(window.scrollY > 24);
+        if (window.scrollY < window.innerHeight * 0.45) setActive("");
+        ticking = false;
+      });
     };
 
     onScroll();
@@ -67,15 +70,12 @@ export default function Header() {
   };
 
   return (
-    <motion.header
-      className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300 ${
+    <header
+      className={`site-header fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300 ${
         scrolled || open
           ? "border-[var(--line)] bg-[#070707]/90 backdrop-blur-md"
           : "border-transparent bg-transparent"
       }`}
-      initial={reduced ? false : { y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, delay: reduced ? 0 : 0.15, ease: [0.22, 1, 0.36, 1] }}
     >
       <div
         className="absolute inset-x-0 bottom-0 h-px origin-left bg-[var(--accent)]"
@@ -146,41 +146,36 @@ export default function Header() {
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="mobile-nav"
-            className="border-t border-[var(--line)] bg-[#070707] px-6 py-8 md:hidden"
-            aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-          >
-            <div className="flex flex-col gap-5">
-              {navLinks.map(({ href, label }) => {
-                const hash = href.includes("#") ? href.split("#")[1] : null;
-                return (
-                  <Link
-                    key={label}
-                    href={href}
-                    className="font-display text-3xl text-[var(--fg)]"
-                    onClick={(event) => {
-                      if (hash && pathname === "/") {
-                        event.preventDefault();
-                        handleNav(href, hash);
-                      } else {
-                        setOpen(false);
-                      }
-                    }}
-                  >
-                    {label}
-                  </Link>
-                );
-              })}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </motion.header>
+      {open ? (
+        <nav
+          id="mobile-nav"
+          className="mobile-nav border-t border-[var(--line)] bg-[#070707] px-6 py-8 md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <div className="flex flex-col gap-5">
+            {navLinks.map(({ href, label }) => {
+              const hash = href.includes("#") ? href.split("#")[1] : null;
+              return (
+                <Link
+                  key={label}
+                  href={href}
+                  className="font-display text-3xl text-[var(--fg)]"
+                  onClick={(event) => {
+                    if (hash && pathname === "/") {
+                      event.preventDefault();
+                      handleNav(href, hash);
+                    } else {
+                      setOpen(false);
+                    }
+                  }}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
+    </header>
   );
 }
