@@ -83,12 +83,17 @@ const Prism: React.FC<PrismProps> = ({
 
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const dpr = Math.min(coarse ? 1 : 1.25, window.devicePixelRatio || 1);
+    const initialWidth = Math.max(1, container.clientWidth || window.innerWidth);
+    const initialHeight = Math.max(1, container.clientHeight || window.innerHeight);
     let renderer;
     try {
       renderer = new Renderer({
         dpr,
+        width: initialWidth,
+        height: initialHeight,
         alpha: transparent,
-        antialias: false
+        antialias: false,
+        premultipliedAlpha: true
       });
     } catch {
       setFallback(true);
@@ -103,13 +108,17 @@ const Prism: React.FC<PrismProps> = ({
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
 
-    Object.assign(gl.canvas.style, {
-      position: 'absolute',
-      inset: '0',
-      width: '100%',
-      height: '100%',
-      display: 'block'
-    } as Partial<CSSStyleDeclaration>);
+    const fitCanvasStyle = () => {
+      Object.assign(gl.canvas.style, {
+        position: "absolute",
+        inset: "0",
+        width: "100%",
+        height: "100%",
+        display: "block"
+      } as Partial<CSSStyleDeclaration>);
+    };
+    gl.canvas.style.opacity = "0";
+    fitCanvasStyle();
     container.appendChild(gl.canvas);
 
     const vertex = /* glsl */ `
@@ -232,7 +241,9 @@ const Prism: React.FC<PrismProps> = ({
           col = clamp(hueRotation(uHueShift) * col, 0.0, 1.0);
         }
 
-        gl_FragColor = vec4(col, o.a);
+        gl_FragColor = ${
+          transparent ? "vec4(col * o.a, o.a)" : "vec4(col, 1.0)"
+        };
       }
     `;
 
@@ -274,6 +285,7 @@ const Prism: React.FC<PrismProps> = ({
       const w = container.clientWidth || 1;
       const h = container.clientHeight || 1;
       renderer.setSize(w, h);
+      fitCanvasStyle();
       iResBuf[0] = gl.drawingBufferWidth;
       iResBuf[1] = gl.drawingBufferHeight;
       offsetPxBuf[0] = offX * dpr;
@@ -438,6 +450,9 @@ const Prism: React.FC<PrismProps> = ({
       }
 
       renderer.render({ scene: mesh });
+      if (gl.canvas.style.opacity !== "1" && container.clientWidth > 1 && container.clientHeight > 1) {
+        gl.canvas.style.opacity = "1";
+      }
       if (continueRAF) {
         raf = requestAnimationFrame(render);
       } else {

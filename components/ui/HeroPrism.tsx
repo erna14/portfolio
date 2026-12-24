@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const Prism = dynamic(() => import("./Prism"), {
   ssr: false,
-  loading: () => <div className="prism-fallback" aria-hidden />,
+  loading: () => null,
 });
 
 export default function HeroPrism() {
@@ -57,9 +57,7 @@ export default function HeroPrism() {
           noise={0}
           glow={0.7}
         />
-      ) : (
-        <div className="prism-fallback" aria-hidden />
-      )}
+      ) : null}
     </div>
   );
 }

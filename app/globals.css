@@ -187,27 +187,7 @@ html.intro-skip .page-intro {
 .prism-fallback {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(197, 228, 239, 0.16), transparent 46%),
-    radial-gradient(ellipse at 50% 62%, rgba(243, 239, 230, 0.06), transparent 38%),
-    #070707;
-}
-
-.prism-fallback::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: min(46vw, 300px);
-  height: min(56vw, 360px);
-  transform: translate(-50%, -50%);
-  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.18),
-    rgba(197, 228, 239, 0.08) 42%,
-    transparent 72%
-  );
+  background: #070707;
 }
 
 .hairline {
